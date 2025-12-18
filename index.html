@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chat V2 - Premium</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body class="theme-dark">
+
+    <!-- Protocol Warning Overlay -->
+    <div id="protocol-warning" style="display: none;">
+        <div class="warning-card">
+            <h2>⚠️ تنبيه أمني</h2>
+            <p>لا يمكن تشغيل هذا التطبيق عن طريق فتح الملف مباشرة.</p>
+            <p>يجب استخدام <strong>Localhost</strong> أو رفعه على <strong>Vercel</strong> ليعمل تسجيل الدخول.</p>
+            <code>python -m http.server 8000</code>
+            <button onclick="window.location.reload()">فحص مرة أخرى</button>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast-container"></div>
+
+    <!-- Auth Screen -->
+    <div id="auth-screen">
+        <div class="auth-card glass-panel">
+            <div class="auth-header">
+                <h1 data-i18n="welcome">مرحباً بك</h1>
+                <p data-i18n="login_subtitle">سجل الدخول للمتابعة</p>
+            </div>
+
+            <button id="google-login-btn" class="btn-auth google">
+                <svg width="20" height="20" viewBox="0 0 24 24">
+                    <path fill="currentColor"
+                        d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 12 12.22 12c8.34 0 11.33-5.93 11.33-9.87c0-.93-.19-1.52-.19-1.52z" />
+                </svg>
+                <span data-i18n="login_google">تسجيل بجوجل</span>
+            </button>
+
+            <div class="divider"><span data-i18n="or">أو</span></div>
+
+            <form id="email-auth-form">
+                <input type="email" id="auth-email" placeholder="email@example.com" required class="auth-input">
+                <input type="password" id="auth-password" placeholder="******" required class="auth-input">
+                <div class="auth-buttons-row">
+                    <button type="button" id="email-login-btn" class="btn-auth email"><span
+                            data-i18n="btn_login">دخول</span></button>
+                    <button type="button" id="email-signup-btn" class="btn-auth signup"><span
+                            data-i18n="btn_signup">حساب جديد</span></button>
+                </div>
+            </form>
+
+            <button id="guest-login-btn" class="btn-auth guest" style="display: none;">
+                <!-- Guest Disabled -->
+            </button>
+
+            <div class="auth-footer">
+                <button id="lang-toggle-auth" class="btn-text">English</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Container -->
+    <div id="app" class="hidden">
+        <!-- Main Chat Area -->
+        <main class="chat-layout">
+            <header>
+                <div class="header-user" id="profile-trigger">
+                    <div class="avatar-container">
+                        <img id="header-avatar" src="" alt="Avatar">
+                        <div class="status-indicator"></div>
+                    </div>
+                    <div id="header-name" class="header-name">User</div>
+                </div>
+
+                <div class="header-actions">
+                    <button class="btn-icon" id="theme-toggle">
+                        <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5" />
+                            <line x1="12" y1="1" x2="12" y2="3" />
+                            <line x1="12" y1="21" x2="12" y2="23" />
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                            <line x1="1" y1="12" x2="3" y2="12" />
+                            <line x1="21" y1="12" x2="23" y2="12" />
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                        </svg>
+                        <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" style="display:none;">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                        </svg>
+                    </button>
+                    <!-- Lang toggle is now in sidebar settings or header, keeping in header for now as secondary -->
+                </div>
+            </header>
+
+            <div id="chat-feed" class="chat-feed">
+                <!-- Messages will appear here -->
+            </div>
+
+            <footer>
+                <form id="msg-form">
+                    <input type="file" id="msg-image-input" accept="image/*" hidden>
+                    <button type="button" id="img-btn" class="btn-icon-small" title="Upload Image">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                        </svg>
+                    </button>
+                    <input type="text" id="msg-input" placeholder="اكتب رسالتك..." autocomplete="off">
+                    <button type="submit" id="send-btn" disabled>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                        </svg>
+                    </button>
+                </form>
+            </footer>
+        </main>
+
+        <!-- Right Navigation Sidebar -->
+        <aside class="sidebar">
+            <div class="nav-group">
+                <a href="#" class="nav-item active" title="Chat">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg>
+                </a>
+                <a href="https://instagram.com/rizonx2" target="_blank" class="nav-item" title="Instagram">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                    </svg>
+                </a>
+                <a href="https://tiktok.com" target="_blank" class="nav-item" title="TikTok">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+                    </svg>
+                </a>
+                <a href="https://youtube.com" target="_blank" class="nav-item" title="YouTube">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.33 29 29 0 0 0-.46-5.33z" />
+                        <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" />
+                    </svg>
+                </a>
+            </div>
+
+            <div class="nav-group bottom">
+                <button id="dev-btn" class="nav-item" title="Developers">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="16 18 22 12 16 6" />
+                        <polyline points="8 6 2 12 8 18" />
+                    </svg>
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Onboarding Modal (Mandatory) -->
+    <dialog id="onboarding-modal" class="glass-panel" style="z-index: 200;">
+        <div class="modal-header">
+            <h3 data-i18n="onboarding_title">إكمال البيانات</h3>
+        </div>
+        <div class="modal-body">
+            <p style="text-align:center; color:var(--text-muted); margin-bottom:15px;" data-i18n="onboarding_subtitle">
+                يجب إدخال اسمك وعمرك للمتابعة</p>
+
+            <div class="settings-avatar-wrapper">
+                <img id="onboard-avatar-preview" src="https://ui-avatars.com/api/?background=random&color=fff&name=User"
+                    alt="Avatar">
+                <label for="onboard-avatar-input" class="edit-badge">✎</label>
+                <input type="file" id="onboard-avatar-input" accept="image/*" hidden>
+            </div>
+
+            <div class="form-group">
+                <label data-i18n="label_name">الاسم</label>
+                <input type="text" id="onboard-name" required>
+            </div>
+
+            <!-- DOB Input -->
+            <div class="form-group">
+                <label data-i18n="label_dob">تاريخ الزيادة (باش نعرفو عمرك)</label>
+                <div class="dob-grid">
+                    <select id="dob-day" required class="dob-input"></select>
+                    <select id="dob-month" required class="dob-input"></select>
+                    <select id="dob-year" required class="dob-input"></select>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="complete-onboarding-btn" class="btn-primary" style="width:100%" data-i18n="btn_start">بدء
+                المحادثة</button>
+        </div>
+    </dialog>
+
+    <!-- Profile Modal -->
+    <dialog id="settings-modal" class="glass-panel">
+        <div class="modal-header">
+            <h3 data-i18n="settings_title">الإعدادات</h3>
+            <button id="close-settings" class="btn-icon">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="settings-avatar-wrapper">
+                <img id="settings-avatar-preview" src="" alt="Avatar">
+                <label for="settings-avatar-input" class="edit-badge">✎</label>
+                <input type="file" id="settings-avatar-input" accept="image/*" hidden>
+            </div>
+
+            <div class="form-group">
+                <label data-i18n="label_name">الاسم</label>
+                <input type="text" id="settings-name">
+            </div>
+
+            <div class="form-group">
+                <label data-i18n="label_email">البريد الإلكتروني</label>
+                <input type="email" id="settings-email" placeholder="example@mail.com">
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button id="logout-btn" class="btn-text danger" data-i18n="logout">تسجيل خروج</button>
+            <button id="save-settings" class="btn-primary" data-i18n="save">حفظ</button>
+        </div>
+    </dialog>
+
+    <!-- Developer Info Modal -->
+    <dialog id="dev-modal" class="glass-panel">
+        <div class="modal-content" style="text-align:center;">
+            <h2 style="margin-bottom:10px;">Developers</h2>
+            <div class="dev-card"
+                style="background:var(--bg); padding:15px; border-radius:12px; border:1px solid var(--glass-border);">
+                <p style="color:var(--text-muted); font-size:0.9rem;">Owner</p>
+                <a href="https://instagram.com/rizonx2" target="_blank"
+                    style="color:var(--primary); font-size:1.2rem; text-decoration:none; font-weight:bold; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <span>@rizonx2</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        <polyline points="15 3 21 3 21 9" />
+                        <line x1="10" y1="14" x2="21" y2="3" />
+                    </svg>
+                </a>
+            </div>
+            <button id="close-dev" class="btn-primary" style="margin-top:20px; width:100%;">Close</button>
+        </div>
+    </dialog>
+
+    <!-- Module Script - Firebase Config is INSIDE script.js now -->
+    <script type="module" src="script.js"></script>
+</body>
+
+</html>

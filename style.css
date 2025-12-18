@@ -1,0 +1,892 @@
+:root {
+    /* Variables - Dark Theme (Default) */
+    --primary: #ffffff;
+    --primary-fg: #000000;
+    --bg: #000000;
+    /* Pure Black */
+    --text: #ffffff;
+    --text-muted: #666666;
+    --glass-bg: rgba(0, 0, 0, 0.9);
+    /* Darker, less transparent */
+    --glass-border: rgba(255, 255, 255, 0.15);
+    --bubble-self: #ffffff;
+    --bubble-self-fg: #000000;
+    --bubble-other: #111111;
+    --bubble-other-fg: #ffffff;
+    --danger: #ffffff;
+    /* Monochrome danger style */
+
+    /* Monochrome Mesh */
+    --mesh-1: rgba(50, 50, 50, 0.1);
+    --mesh-2: rgba(80, 80, 80, 0.05);
+    --mesh-3: rgba(100, 100, 100, 0.05);
+}
+
+/* Force Dark Mode Default */
+
+body.theme-light {
+    --primary: #000000;
+    --primary-fg: #ffffff;
+    --bg: #ffffff;
+    --text: #ffffff;
+    --text-muted: #888888;
+    --glass-bg: rgba(10, 10, 10, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --bubble-self: #ffffff;
+    --bubble-self-fg: #000000;
+    --bubble-other: rgba(255, 255, 255, 0.06);
+    --bubble-other-fg: #ffffff;
+    --danger: #ffffff;
+
+    /* Monochrome Mesh - Very subtle */
+    --mesh-1: rgba(255, 255, 255, 0.03);
+    --mesh-2: rgba(255, 255, 255, 0.02);
+    --mesh-3: rgba(255, 255, 255, 0.01);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg);
+    /* Default is dark from :root */
+    color: var(--text);
+    font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+
+    /* Centering Layout */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #000000;
+    /* Strict Black */
+}
+
+/* --- Layout --- */
+.glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+#app {
+    width: 100%;
+    height: 100%;
+    max-width: 800px;
+    /* Slightly wider for modern feel */
+    display: flex;
+    flex-direction: row;
+    /* Row for Desktop (Sidebar Right) */
+    position: relative;
+    /* Needed for app context */
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+    gap: 0;
+}
+
+@media (max-width: 600px) {
+    #app {
+        flex-direction: column-reverse;
+        /* Bottom bar on mobile */
+        max-width: 100%;
+        border-radius: 0;
+        height: 100vh;
+    }
+}
+
+@media (min-width: 600px) {
+    #app {
+        height: 85vh;
+        border-radius: 24px;
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--glass-border);
+        background: #050505;
+    }
+}
+
+/* Chat Layout (The actual chat area) */
+.chat-layout {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    min-width: 0;
+    /* Fix flex child overflow */
+}
+
+/* Sidebar Styling */
+.sidebar {
+    width: 60px;
+    background: var(--glass-bg);
+    border-left: 1px solid var(--glass-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 0;
+    z-index: 2;
+    backdrop-filter: blur(40px);
+}
+
+@media (max-width: 600px) {
+    .sidebar {
+        width: 100%;
+        height: 60px;
+        flex-direction: row;
+        border-left: none;
+        border-top: 1px solid var(--glass-border);
+        padding: 0 20px;
+    }
+}
+
+.nav-group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+@media (max-width: 600px) {
+    .nav-group {
+        flex-direction: row;
+        gap: 25px;
+        width: 100%;
+        justify-content: space-evenly;
+    }
+
+    .nav-group.bottom {
+        width: auto;
+        /* Allow dev button to sit naturally */
+    }
+}
+
+.nav-item {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: all 0.2s;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--primary);
+}
+
+.nav-item svg {
+    width: 20px;
+    height: 20px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* --- Header --- */
+header {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--glass-border);
+    z-index: 10;
+    height: 70px;
+    /* Fixed header height */
+}
+
+.header-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 12px;
+    transition: background 0.2s;
+}
+
+.header-user:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.avatar-container {
+    position: relative;
+    width: 42px;
+    height: 42px;
+}
+
+#header-avatar,
+.message-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #222;
+    border: 1px solid var(--glass-border);
+}
+
+/* Status Indicator - Monochrome */
+.status-indicator {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    /* In RTL this is right */
+    width: 12px;
+    height: 12px;
+    background: var(--text);
+    border: 2px solid var(--bg);
+    border-radius: 50%;
+}
+
+.user-details h2 {
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.user-details span {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    font-family: inherit;
+    font-weight: 700;
+}
+
+.btn-icon:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* --- Feed --- */
+main#chat-feed {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scroll-behavior: smooth;
+}
+
+/* Messages */
+.message-row {
+    display: flex;
+    gap: 12px;
+    max-width: 85%;
+    align-items: flex-end;
+    animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.message-row.self {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.message-avatar {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+}
+
+.message-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sender-name {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin: 0 4px;
+}
+
+.message-bubble {
+    padding: 12px 18px;
+    border-radius: 20px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    position: relative;
+    word-break: break-word;
+}
+
+.message-row.self .message-bubble {
+    background: var(--bubble-self);
+    color: var(--bubble-self-fg);
+    border-bottom-right-radius: 4px;
+    /* RTL aware in flex-row-reverse? No, border radius is physical. */
+}
+
+/* In RTL:
+   Self is on Left side of screen visually? No, Self is typically "Start" or "Right".
+   If dir="rtl":
+   flex-direction: row-reverse (on self) -> items go Right to Left.
+   So Self Avatar is Rightmost. Bubble is Left of it.
+   Visual: [Bubble] [Avatar]  | Screen Edge
+   So we want border-bottom-left-radius to be sharp if it's coming from Right?
+   Actually simple standard: Bubble tail points to avatar.
+*/
+
+html[dir="rtl"] .message-row.self .message-bubble {
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 4px;
+}
+
+html[dir="ltr"] .message-row.self .message-bubble {
+    border-bottom-right-radius: 4px;
+}
+
+.message-row.other .message-bubble {
+    background: var(--bubble-other);
+    color: var(--bubble-other-fg);
+    border: 1px solid var(--glass-border);
+}
+
+html[dir="rtl"] .message-row.other .message-bubble {
+    border-bottom-right-radius: 20px;
+    border-bottom-left-radius: 4px;
+}
+
+/* --- Footer --- */
+footer {
+    padding: 16px;
+    border-top: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    /* Opaque enough */
+}
+
+#msg-form {
+    display: flex;
+    gap: 12px;
+    background: var(--glass-bg);
+    padding: 8px;
+    padding-right: 20px;
+    padding-left: 8px;
+    border-radius: 40px;
+    border: 1px solid var(--glass-border);
+    transition: all 0.3s ease;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+#msg-form:focus-within {
+    border-color: var(--text-muted);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.btn-icon-small {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.btn-icon-small:hover {
+    color: var(--primary);
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.1);
+}
+
+#msg-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 1rem;
+    outline: none;
+}
+
+#send-btn {
+    width: 42px;
+    height: 42px;
+    background: var(--primary);
+    color: var(--primary-fg);
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+    flex-shrink: 0;
+}
+
+/* Chat Images */
+.message-image {
+    max-width: 200px;
+    max-height: 300px;
+    border-radius: 12px;
+    display: block;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transition: transform 0.2s;
+}
+
+.message-image:active {
+    transform: scale(0.98);
+}
+
+#send-btn:disabled {
+    opacity: 0.5;
+    background: #555;
+    cursor: not-allowed;
+}
+
+#send-btn:not(:disabled):hover {
+    transform: scale(1.05);
+}
+
+/* --- Auth Screen --- */
+#auth-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 360px;
+    padding: 40px 30px;
+    border-radius: 30px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.auth-header h1 {
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+.auth-header p {
+    color: var(--text-muted);
+}
+
+.btn-auth {
+    width: 100%;
+    padding: 14px;
+    border-radius: 16px;
+    border: none;
+    font-size: 1rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    transition: transform 0.1s;
+}
+
+.btn-auth:active {
+    transform: scale(0.98);
+}
+
+.google {
+    background: #ffffff;
+    color: #000000;
+}
+
+.guest {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--glass-border);
+}
+
+/* --- Modal --- */
+dialog {
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: 400px;
+    width: 90%;
+    color: var(--text);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 24px;
+    /* Native dialog styling overrides */
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+}
+
+.modal-header {
+    padding: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--glass-border);
+}
+
+.modal-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* --- Circular Interactive Uploader --- */
+.settings-avatar-wrapper {
+    align-self: center;
+    position: relative;
+    width: 110px;
+    height: 110px;
+    margin-bottom: 20px;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.settings-avatar-wrapper:hover {
+    transform: scale(1.05);
+}
+
+.settings-avatar-wrapper img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--glass-border);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.settings-avatar-wrapper:has(input:focus-visible) img,
+.settings-avatar-wrapper:hover img {
+    border-color: var(--primary);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+}
+
+.edit-badge {
+    position: absolute;
+    bottom: 5px;
+    right: 5px;
+    width: 36px;
+    height: 36px;
+    background: var(--primary);
+    color: var(--primary-fg);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 3px solid var(--bg);
+    transition: transform 0.2s;
+    font-size: 1.2rem;
+}
+
+.edit-badge:hover {
+    transform: scale(1.1) rotate(15deg);
+}
+
+.edit-badge:active {
+    transform: scale(0.9);
+}
+
+/* --- Animations --- */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Apply to Messages */
+.message-row {
+    animation: fadeInUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+/* Apply to Dialogs */
+dialog {
+    animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+dialog[open]::backdrop {
+    opacity: 1;
+}
+
+/* Interactive Elements Hover */
+button,
+.nav-item,
+.header-user {
+    transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+button:active,
+.nav-item:active {
+    transform: scale(0.95);
+}
+
+/* AI Bot Message Style */
+.message-row.ai .message-bubble {
+    background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+    color: #ffffff;
+    border: none;
+    box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+}
+
+.message-row.ai .sender-name {
+    color: #a855f7;
+    font-weight: bold;
+}
+
+/* Success Animation Class (Added via JS) */
+.avatar-success {
+    animation: successPulse 0.6s ease-out;
+}
+
+@keyframes successPulse {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+    }
+
+    70% {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 20px rgba(255, 255, 255, 0);
+    }
+
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+    }
+}
+
+.form-group {
+    text-align: start;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    appearance: none;
+    /* Remove default arrow */
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--primary);
+}
+
+.dob-grid {
+    display: flex;
+    gap: 10px;
+}
+
+.dob-input {
+    flex: 1;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px top 50%;
+    background-size: 10px auto;
+    cursor: pointer;
+    text-align: center;
+}
+
+/* RTL for select arrow */
+html[dir="rtl"] .dob-input {
+    background-position: left 10px top 50%;
+}
+
+.modal-footer {
+    padding: 20px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    border-top: 1px solid var(--glass-border);
+}
+
+.btn-primary {
+    padding: 10px 24px;
+    background: var(--primary);
+    color: var(--primary-fg);
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-text {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.btn-text.danger {
+    color: var(--danger);
+}
+
+/* Warning Card */
+.warning-card {
+    background: #ffaa00;
+    color: black;
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    max-width: 90%;
+    margin: 100px auto;
+}
+
+/* Email Auth Styles */
+.divider {
+    display: flex;
+    align-items: center;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin: 10px 0;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--glass-border);
+}
+
+.divider span {
+    margin: 0 10px;
+}
+
+#email-auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.auth-input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    transition: all 0.2s;
+}
+
+.auth-input:focus {
+    border-color: var(--primary);
+    background: rgba(0, 0, 0, 0.4);
+}
+
+.auth-buttons-row {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-auth.email {
+    background: var(--primary);
+    color: var(--primary-fg);
+    flex: 2;
+}
+
+.btn-auth.signup {
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    color: var(--text);
+    flex: 1;
+    font-size: 0.9rem;
+}
